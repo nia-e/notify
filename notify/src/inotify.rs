@@ -50,6 +50,7 @@ pub struct INotifyWatcher {
     waker: Arc<mio::Waker>,
 }
 
+#[derive(Debug)]
 enum EventLoopMsg {
     AddWatch(PathBuf, RecursiveMode, Sender<Result<()>>),
     RemoveWatch(PathBuf, Sender<Result<()>>),
@@ -167,6 +168,7 @@ impl EventLoop {
 
     fn handle_messages(&mut self) {
         while let Ok(msg) = self.event_loop_rx.try_recv() {
+            eprintln!("got message {msg:?}");
             match msg {
                 EventLoopMsg::AddWatch(path, recursive_mode, tx) => {
                     let _ = tx.send(self.add_watch(path, recursive_mode.is_recursive(), true));
@@ -199,6 +201,7 @@ impl EventLoop {
         let mut remove_watches = Vec::new();
 
         if let Some(ref mut inotify) = self.inotify {
+            eprintln!("got inotify {inotify:?}");
             let mut buffer = [0; 1024];
             // Read all buffers available.
             loop {
